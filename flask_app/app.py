@@ -8,8 +8,8 @@ import socket
 app = Flask(__name__)
 
 STAD = "ostende"
-LAT = 50.85
-LON = 4.35
+LAT = 51.2154
+LON = 2.9286
 
 @app.route("/")
 def main():
