@@ -7,7 +7,7 @@ import socket
 
 app = Flask(__name__)
 
-STAD = "Brussels"
+STAD = "ostende"
 LAT = 50.85
 LON = 4.35
 
