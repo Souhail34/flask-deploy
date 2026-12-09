@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin - database</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <h1>Database (served by {{ server }})</h1>
+
+    <h2>V1 - plaintext passwords (insecure)</h2>
+    <table border="1" cellpadding="5">
+        <tr><th>User</th><th>Password</th></tr>
+        {% for user, pw in plain %}
+        <tr><td>{{ user }}</td><td>{{ pw }}</td></tr>
+        {% else %}
+        <tr><td colspan="2">no users</td></tr>
+        {% endfor %}
+    </table>
+
+    <h2>V2 - SHA-256 hashes (secure)</h2>
+    <table border="1" cellpadding="5">
+        <tr><th>User</th><th>Hash</th></tr>
+        {% for user, h in hashed %}
+        <tr><td>{{ user }}</td><td>{{ h }}</td></tr>
+        {% else %}
+        <tr><td colspan="2">no users</td></tr>
+        {% endfor %}
+    </table>
+
+    <p><a href="/admin">Back</a> | <a href="/">Home</a></p>
+</body>
+</html>

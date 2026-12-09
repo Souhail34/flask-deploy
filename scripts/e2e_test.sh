@@ -33,6 +33,7 @@ check "signup v2 formulier"      "password"                  "$URL2/signup/v2"
 check "signup v2 nieuwe user"    "V2 signup successful"      -X POST -d "username=$USER&password=$PASS" "$URL2/signup/v2"
 check "login v2 juist wachtwoord" "V2 login successful"      -X POST -d "username=$USER&password=$PASS" "$URL2/login/v2"
 check "login v2 fout wachtwoord" "Invalid username"          -X POST -d "username=$USER&password=fout" "$URL2/login/v2"
+check "admin ziet database"       "SHA-256"                   -X POST -d "username=admin&password=${ADMIN_PASSWORD:-cisco123}" "$URL2/admin"
 
 echo "=== Resultaat: $OK OK, $FAIL FOUT"
 [ "$FAIL" -eq 0 ]

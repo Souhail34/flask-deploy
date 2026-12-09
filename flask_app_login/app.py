@@ -2,6 +2,7 @@ from flask import Flask, request, render_template
 import sqlite3
 import hashlib
 import datetime
+import os
 import socket
 
 app = Flask(__name__)
@@ -168,6 +169,34 @@ def login_v2():
 
     return "Invalid username or password\n"
 
+
+
+# ==================================================
+# ADMIN — DATABASE BEKIJKEN (beveiligd met admin-wachtwoord)
+# ==================================================
+# Het admin-wachtwoord komt uit de omgevingsvariabele ADMIN_PASSWORD
+# (standaard "cisco123"). Zo staat het niet hardgecodeerd in de repo.
+ADMIN_USER = "admin"
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "cisco123")
+
+@app.route("/admin", methods=["GET", "POST"])
+def admin():
+    if request.method == "GET":
+        return render_template("admin.html", error=None)
+
+    if (request.form["username"] != ADMIN_USER
+            or request.form["password"] != ADMIN_PASSWORD):
+        return render_template("admin.html", error="Wrong admin username or password")
+
+    db = get_db()
+    c = db.cursor()
+    c.execute("SELECT USERNAME, PASSWORD FROM USER_PLAIN ORDER BY USERNAME")
+    plain = c.fetchall()
+    c.execute("SELECT USERNAME, HASH FROM USER_HASH ORDER BY USERNAME")
+    hashed = c.fetchall()
+    db.close()
+    return render_template("admin_db.html", plain=plain, hashed=hashed,
+                           server=socket.gethostname())
 
 # --------------------------------------------------
 # HOME

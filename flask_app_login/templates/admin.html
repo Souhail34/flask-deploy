@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <h1>Admin - view database</h1>
+    {% if error %}<p style="color: red;">{{ error }}</p>{% endif %}
+    <form method="POST" action="/admin">
+        <p>User: <input type="text" name="username" value="admin" required></p>
+        <p>Pass: <input type="password" name="password" required></p>
+        <p><input type="submit" value="View DB"></p>
+    </form>
+    <p><a href="/">Home</a></p>
+</body>
+</html>
