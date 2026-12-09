@@ -1,0 +1,8 @@
+! Router-1: extra port forwards voor de Docker-containers op ubuntu-te
+! (de venv-apps blijven op 8080 en 8443)
+! enable -> configure terminal
+ip nat inside source static tcp 10.123.0.254 5051 interface Ethernet0/0 8081
+ip nat inside source static tcp 10.123.0.254 5556 interface Ethernet0/0 8444
+end
+write memory
+! Controle: show running-config | include nat
