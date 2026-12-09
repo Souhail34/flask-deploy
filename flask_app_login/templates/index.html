@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flask Login App</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <h1>Flask Login App</h1>
+    <p>Client IP: {{ request.remote_addr }}</p>
+    <p>Served by: {{ server }}</p>
+    <p>Date and time (server): {{ datetime_now }}</p>
+    <ul>
+        <li><a href="/signup/v1">Signup v1 (plaintext, insecure)</a></li>
+        <li><a href="/login/v1">Login v1</a></li>
+        <li><a href="/signup/v2">Signup v2 (hashed, secure)</a></li>
+        <li><a href="/login/v2">Login v2</a></li>
+    </ul>
+</body>
+</html>

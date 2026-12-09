@@ -1,0 +1,19 @@
+! Router-1 (sandbox): NAT/PAT + port forwarding naar ubuntu-te (10.123.0.254)
+! Plakken in: enable -> configure terminal
+ip route 0.0.0.0 0.0.0.0 10.10.20.254
+access-list 1 permit 10.123.0.0 0.0.0.255
+interface Ethernet0/0
+ ip nat outside
+interface Ethernet0/1
+ ip nat inside
+exit
+ip nat inside source list 1 interface Ethernet0/0 overload
+! SSH naar de server (deployment vanaf LABVM)
+ip nat inside source static tcp 10.123.0.254 22 interface Ethernet0/0 2222
+! flask_app (HTTP 5050)  -> buiten 8080
+ip nat inside source static tcp 10.123.0.254 5050 interface Ethernet0/0 8080
+! flask_app_login (HTTPS 5555) -> buiten 8443
+ip nat inside source static tcp 10.123.0.254 5555 interface Ethernet0/0 8443
+end
+write memory
+! Controle:  show ip nat translations   |   show running-config | include nat
