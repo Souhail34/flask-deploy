@@ -14,6 +14,7 @@ WHEELS="${2:-$HOME/deploy/wheels}"
 APPS_DIR="$HOME/apps"
 CERT_DIR="$APPS_DIR/certs"
 APPS="flask_app flask_app_login"
+SHARED_DIR="$HOME/persistent_data"          # gedeelde database voor venv en Docker
 
 echo "=== [deploy] Bron: $SRC   wheels: $WHEELS"
 [ -d "$SRC/flask_app" ] || { echo "FOUT: $SRC/flask_app niet gevonden"; exit 1; }
@@ -44,6 +45,13 @@ for APP in $APPS; do
     "$DEST/venv/bin/python" -c "import flask, importlib.metadata as m; print('    flask', m.version('flask'), 'in', flask.__file__)"
 done
 
+# gedeelde database-map (bestaande database van de login-app eenmalig overnemen)
+mkdir -p "$SHARED_DIR"
+if [ ! -f "$SHARED_DIR/user.db" ] && [ -f "$APPS_DIR/flask_app_login/user.db" ]; then
+    cp "$APPS_DIR/flask_app_login/user.db" "$SHARED_DIR/user.db"
+fi
+echo "=== [deploy] Gedeelde database: $SHARED_DIR/user.db"
+
 # certificaat bij de login-app zetten
 cp "$CERT_DIR/cert.pem" "$CERT_DIR/key.pem" "$APPS_DIR/flask_app_login/"
 
@@ -58,6 +66,7 @@ After=network.target
 [Service]
 User=$(whoami)
 WorkingDirectory=$APPS_DIR/$APP
+Environment=DB_PATH=$SHARED_DIR/user.db
 ExecStart=$APPS_DIR/$APP/venv/bin/python app.py
 Restart=always
 
@@ -76,7 +85,7 @@ start_nohup() {
     for APP in $APPS; do
         pkill -f "$APPS_DIR/$APP/venv/bin/python app.py" || true
         cd "$APPS_DIR/$APP"
-        nohup "$APPS_DIR/$APP/venv/bin/python" app.py > "$APPS_DIR/$APP.log" 2>&1 &
+        DB_PATH="$SHARED_DIR/user.db" nohup "$APPS_DIR/$APP/venv/bin/python" app.py > "$APPS_DIR/$APP.log" 2>&1 &
         cd - >/dev/null
     done
 }

@@ -6,7 +6,10 @@ import os
 import socket
 
 app = Flask(__name__)
-DB_NAME = "user.db"
+# Pad naar de database. Komt uit de omgevingsvariabele DB_PATH, zodat de
+# venv-app en de Docker-container dezelfde database kunnen delen
+# (~/persistent_data/user.db op de server). Standaard: user.db in de huidige map.
+DB_NAME = os.environ.get("DB_PATH", "user.db")
 
 # --------------------------------------------------
 # HTML PAGES IN TEMPLATES FOLDER
